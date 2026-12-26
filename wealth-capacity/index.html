@@ -1,1 +1,1175 @@
-placeholder
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>财富承载力测试</title>
+  <meta name="description" content="10 道情景测试题，从财富心理、风险承载力与行为决策习惯三大维度，看清你能否真正接住财富。" />
+  <style>
+    [hidden] { display: none !important; }
+
+    :root {
+      --bg: #1A1A2E;
+      --bg-outer: #0F0F1C;
+      --surface: rgba(255, 255, 255, 0.05);
+      --surface-hover: rgba(255, 255, 255, 0.09);
+      --text: #E8E6F0;
+      --muted: #A4A0BA;
+      --dim: #7B7794;
+      --line: rgba(255, 255, 255, 0.1);
+      --accent: #F5C97B;
+      --accent-dark: #E6A95A;
+      --accent-soft: rgba(245, 201, 123, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-outer);
+      color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 14px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 420px;
+      min-height: 720px;
+      background: var(--bg);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (max-width: 520px) {
+      .stage {
+        padding: 0;
+        justify-content: flex-start;
+      }
+      .app-shell {
+        max-width: 100%;
+        min-height: 100vh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      height: 54px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: var(--bg);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-side {
+      width: 72px;
+      display: flex;
+      align-items: center;
+    }
+
+    .back-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      padding: 6px 8px 6px 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+    }
+
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* 视图容器 */
+    .view-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .view {
+      flex: 1;
+      padding: 32px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view { animation: none; }
+    }
+
+    /* 按钮 */
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: #1A1A2E;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+
+    .btn-ghost {
+      flex: 1;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--line);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+    }
+
+    /* ===== 首页 ===== */
+    .hero {
+      text-align: center;
+      padding: 38px 0 36px;
+    }
+
+    .hero-title {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    .hero-title .accent {
+      color: var(--accent);
+      display: block;
+      margin-top: 4px;
+    }
+
+    .hero-sub {
+      margin: 16px auto 0;
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 26em;
+    }
+
+    .features {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 16px 0 40px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+
+    .feature-icon {
+      font-size: 20px;
+      width: 28px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .feature-text {
+      font-size: 15px;
+      color: #D7D3E6;
+    }
+
+    .home-note {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    /* ===== 答题页 ===== */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 46px;
+      text-align: right;
+    }
+
+    .question-dim {
+      font-size: 13px;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin: 0 0 28px;
+      color: var(--text);
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 15px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
+      min-height: 54px;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+
+    .option:hover {
+      background: var(--surface-hover);
+    }
+
+    .option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .option.selected .option-letter {
+      background: var(--accent);
+      color: #1A1A2E;
+    }
+
+    .option-text {
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .quiz-nav {
+      margin-top: auto;
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .link-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 4px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .link-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .quiz-hint {
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    /* ===== 结果页 ===== */
+    .persona-card {
+      text-align: center;
+      padding: 12px 0 24px;
+    }
+
+    .persona-emoji {
+      font-size: 64px;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .persona-name {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 8px;
+      line-height: 1.25;
+    }
+
+    .persona-tagline {
+      font-size: 15px;
+      color: #D7D3E6;
+      margin: 0;
+    }
+
+    .card-block {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 14px;
+    }
+
+    .radar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .dimension-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dimension-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #D7D3E6;
+      margin-bottom: 6px;
+    }
+
+    .dimension-value {
+      color: var(--accent);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dimension-bar {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .dimension-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .summary-text {
+      font-size: 15px;
+      line-height: 1.7;
+      color: #D7D3E6;
+      margin: 0;
+    }
+
+    .pain-label {
+      font-size: 13px;
+      color: var(--accent-dark);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .pain-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .suggestion-text {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      background: rgba(18, 18, 32, 0.95);
+      border: 1px solid rgba(245, 201, 123, 0.35);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      z-index: 50;
+      max-width: 320px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-side">
+          <button type="button" class="back-btn" id="navBackBtn" hidden aria-label="返回">← 返回</button>
+        </div>
+        <div class="topbar-title" id="navTitle">财富承载力测试</div>
+        <div class="topbar-side" aria-hidden="true"></div>
+      </header>
+
+      <main class="view-container">
+        <!-- 首页 -->
+        <section class="view" id="view-index">
+          <div class="hero">
+            <h1 class="hero-title">
+              测一测你的
+              <span class="accent">财富承载力</span>
+            </h1>
+            <p class="hero-sub">10 道题，看清你能否「接住」财富</p>
+          </div>
+
+          <div class="features">
+            <div class="feature-item">
+              <span class="feature-icon" aria-hidden="true">🔍</span>
+              <span class="feature-text">3 个维度深度解析</span>
+            </div>
+            <div class="feature-item">
+              <span class="feature-icon" aria-hidden="true">🎭</span>
+              <span class="feature-text">6 种财富人格</span>
+            </div>
+            <div class="feature-item">
+              <span class="feature-icon" aria-hidden="true">⏱️</span>
+              <span class="feature-text">约 1 分钟完成</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" id="startBtn">开始测试</button>
+          <div class="home-note">本测评用于个人财富心理与行为习惯自测参考，不构成投资建议</div>
+        </section>
+
+        <!-- 答题页 -->
+        <section class="view" id="view-quiz" hidden>
+          <div class="progress-wrap">
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">1 / 10</div>
+          </div>
+
+          <div class="question-dim" id="questionDim">维度：财富心理</div>
+          <h2 class="question-text" id="questionText">题目加载中</h2>
+
+          <div class="options" id="optionsList"></div>
+
+          <div class="quiz-nav">
+            <button type="button" class="link-btn" id="prevQuestionBtn" disabled>← 上一题</button>
+            <span class="quiz-hint">点击选项自动进入下一题</span>
+          </div>
+        </section>
+
+        <!-- 结果页 -->
+        <section class="view" id="view-result" hidden>
+          <div class="persona-card">
+            <div class="persona-emoji" id="personaEmoji">🏰</div>
+            <h2 class="persona-name" id="personaName">你是「守门人」</h2>
+            <p class="persona-tagline" id="personaTagline">钱到我这儿，只进不出</p>
+          </div>
+
+          <div class="card-block">
+            <h3 class="section-title">三维承载力解析</h3>
+            <div class="radar-wrap" id="radarWrap"></div>
+            <div class="dimension-list" id="dimensionList"></div>
+          </div>
+
+          <div class="card-block">
+            <h3 class="section-title">深度解读</h3>
+            <p class="summary-text" id="personaSummary"></p>
+          </div>
+
+          <div class="card-block">
+            <div class="pain-label">⚠️ 你的缺口</div>
+            <div class="pain-text" id="personaPain"></div>
+            <div class="suggestion-text" id="personaSuggestion"></div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="shareBtn">分享我的结果</button>
+            <button type="button" class="btn-ghost" id="restartBtn">重新测试</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden role="status"></div>
+
+  <script>
+    const DIMENSIONS = {
+      wealth_psych: '财富心理',
+      risk: '风险承载力',
+      behavior: '行为决策习惯'
+    };
+
+    const PERSONAS = [
+      {
+        id: 'gatekeeper',
+        name: '守门人',
+        tagline: '钱到我这儿，只进不出',
+        emoji: '🏰',
+        traits: { wealth_psych: 'conservative', risk: 'low', behavior: 'save' },
+        summary: '你天生有强烈的安全感需求，存钱是本能，但对“花钱”和“投资”充满警惕。你能守住财富，却也可能因为过度保守，错过让钱真正流动起来的机会。',
+        pain: '你缺的是：一点敢于“让钱动起来”的松弛感',
+        suggestion: '试着给自己设定一个“允许亏损也允许享受”的小额度，让财富在流动中增值，而不是只躺在账户里。'
+      },
+      {
+        id: 'passing_wealth',
+        name: '过路财神',
+        tagline: '钱只是路过我的人生',
+        emoji: '💸',
+        traits: { wealth_psych: 'low_worth', risk: 'low', behavior: 'spend' },
+        summary: '你对钱没什么执念，来得快去得也快，活得洒脱但容易“留不住”。你并不缺赚钱的能力，缺的是“我值得留住这份财富”的底气。',
+        pain: '你缺的是：一份“我值得拥有”的配得感',
+        suggestion: '从记录每一笔收入和支出开始，给钱一个“留下来”的理由，你会发现财富愿意为你停留。'
+      },
+      {
+        id: 'fragile_player',
+        name: '玻璃心玩家',
+        tagline: '赚 5% 就想跑，亏 5% 就失眠',
+        emoji: '🫨',
+        traits: { wealth_psych: 'anxious', risk: 'weak', behavior: 'hesitate' },
+        summary: '你对风险高度敏感，情绪会随着账户涨跌剧烈波动。你渴望增值，却又无法承受波动，常常在“想进又不敢进”之间反复纠结。',
+        pain: '你缺的是：一套让你睡得着的风险管理框架',
+        suggestion: '先接受“波动是投资的一部分”，用更小的仓位去体验，逐步建立对风险的心理耐受度。'
+      },
+      {
+        id: 'hidden_ceiling',
+        name: '隐形天花板',
+        tagline: '明明有能力，就是卡在一个数字上不去',
+        emoji: '🚧',
+        traits: { wealth_psych: 'ceiling', risk: 'mid', behavior: 'hesitate' },
+        summary: '你其实有能力和资源，但每到某个财富节点就会“莫名其妙”停滞。这不是运气问题，而是内心深处的配得感设了上限。',
+        pain: '你缺的是：捅破那层看不见的心理天花板',
+        suggestion: '找到那个让你“卡住”的具体数字，问问自己“再往上我害怕失去什么”，答案往往就是钥匙。'
+      },
+      {
+        id: 'reservoir',
+        name: '蓄水池',
+        tagline: '能接住大钱，也能稳稳上涨',
+        emoji: '🌊',
+        traits: { wealth_psych: 'worthy', risk: 'stable', behavior: 'balance' },
+        summary: '你兼具配得感和风险掌控力，是健康的财富承载力。你能稳稳接住财富，也知道如何让它持续增值，心态从容不迫。',
+        pain: '你缺的：几乎不多，继续保持这份从容',
+        suggestion: '在稳健的基础上，适度配置一些能带来“成长惊喜”的资产，让财富进入更舒展的上升通道。'
+      },
+      {
+        id: 'breaker',
+        name: '破局者',
+        tagline: '钱是工具，不是枷锁',
+        emoji: '⚡',
+        traits: { wealth_psych: 'free', risk: 'high', behavior: 'active' },
+        summary: '你对财富有掌控力，也有野心，敢于在高风险高回报中博弈。钱在你手里是撬动更大可能的工具，而非束缚。',
+        pain: '你缺的：一点“防守”的纪律，避免大起大落',
+        suggestion: '进攻之余，留出一块“压舱石”资产，让你的破局之路走得更远、更稳。'
+      }
+    ];
+
+    const QUESTIONS = [
+      {
+        id: 1,
+        dimension: 'wealth_psych',
+        text: '如果明天账户突然多了 100 万，你的第一反应是？',
+        options: [
+          { text: '太好了，终于可以去做想做的事', scores: { free: 3, worthy: 2 } },
+          { text: '不会搞错了吧？先确认一下', scores: { conservative: 3, anxious: 1 } },
+          { text: '先想想怎么保住它、不亏掉', scores: { conservative: 2, anxious: 2 } },
+          { text: '和平时没太大感觉', scores: { free: 2, low_worth: 1 } }
+        ]
+      },
+      {
+        id: 2,
+        dimension: 'risk',
+        text: '一笔投资亏损了 20%，你会？',
+        options: [
+          { text: '马上止损，全部卖出', scores: { weak: 3 } },
+          { text: '补仓，摊低成本', scores: { active: 2, high: 1 } },
+          { text: '先放着不动，观望', scores: { stable: 2, mid: 1 } },
+          { text: '加杠杆搏回来', scores: { high: 3, active: 1 } }
+        ]
+      },
+      {
+        id: 3,
+        dimension: 'behavior',
+        text: '拿到一笔奖金，你倾向怎么处理？',
+        options: [
+          { text: '立刻存起来', scores: { save: 3 } },
+          { text: '买点一直想要的东西', scores: { spend: 3 } },
+          { text: '拿去投资或学习', scores: { balance: 2, active: 1 } },
+          { text: '请客，分享给身边人', scores: { spend: 1, low_worth: 1 } }
+        ]
+      },
+      {
+        id: 4,
+        dimension: 'wealth_psych',
+        text: '你觉得自己“配得上”现在或未来的财富吗？',
+        options: [
+          { text: '完全配得上', scores: { worthy: 3, free: 1 } },
+          { text: '总觉得差点意思', scores: { ceiling: 2, low_worth: 1 } },
+          { text: '不太确定', scores: { ceiling: 2, anxious: 1 } },
+          { text: '从没想过这个问题', scores: { low_worth: 2 } }
+        ]
+      },
+      {
+        id: 5,
+        dimension: 'risk',
+        text: '面对一个“可能翻倍也可能亏一半”的机会，你？',
+        options: [
+          { text: '坚决不碰', scores: { low: 3, conservative: 1 } },
+          { text: '拿小钱试试水', scores: { stable: 2, mid: 1 } },
+          { text: '认真研究后重仓', scores: { high: 2, active: 2 } },
+          { text: '看别人怎么做再决定', scores: { weak: 2, hesitate: 1 } }
+        ]
+      },
+      {
+        id: 6,
+        dimension: 'behavior',
+        text: '收入翻倍后，你的消费会？',
+        options: [
+          { text: '几乎不变，继续原来的生活', scores: { save: 2, conservative: 1 } },
+          { text: '同步升级，犒劳自己', scores: { spend: 2, low_worth: 1 } },
+          { text: '先投资，再适度享受', scores: { balance: 3 } },
+          { text: '立刻大幅提高生活档次', scores: { spend: 3 } }
+        ]
+      },
+      {
+        id: 7,
+        dimension: 'wealth_psych',
+        text: '提到“有钱人”，你脑海里的第一印象是？',
+        options: [
+          { text: '羡慕、向往', scores: { low_worth: 2, ceiling: 1 } },
+          { text: '“有钱不一定幸福”', scores: { low_worth: 2, conservative: 1 } },
+          { text: '“我也能成为那样的人”', scores: { worthy: 3, free: 1 } },
+          { text: '没什么特别的感觉', scores: { free: 2 } }
+        ]
+      },
+      {
+        id: 8,
+        dimension: 'risk',
+        text: '你的钱大部分放在？',
+        options: [
+          { text: '存款 / 保本理财', scores: { low: 3, conservative: 1 } },
+          { text: '稳健型基金', scores: { mid: 2, stable: 1 } },
+          { text: '股票 / 基金混合', scores: { stable: 2, high: 1 } },
+          { text: '高风险高回报标的', scores: { high: 3, active: 1 } }
+        ]
+      },
+      {
+        id: 9,
+        dimension: 'behavior',
+        text: '别人向你借钱，你通常？',
+        options: [
+          { text: '几乎不借', scores: { conservative: 2, save: 1 } },
+          { text: '看情况帮一点', scores: { balance: 2, stable: 1 } },
+          { text: '借，但会纠结很久', scores: { hesitate: 2, anxious: 1 } },
+          { text: '爽快答应', scores: { spend: 2, low_worth: 1 } }
+        ]
+      },
+      {
+        id: 10,
+        dimension: 'risk',
+        text: '如果市场突然大跌，你的第一反应是？',
+        options: [
+          { text: '恐慌，想清仓', scores: { weak: 3 } },
+          { text: '趁低补仓', scores: { active: 2, high: 1 } },
+          { text: '关掉软件，先不看', scores: { stable: 1, hesitate: 1 } },
+          { text: '找机会加仓', scores: { high: 3, active: 1 } }
+        ]
+      }
+    ];
+
+    function calculateResult(answers) {
+      const traitScores = {};
+      QUESTIONS.forEach((q, qi) => {
+        const chosen = answers[qi];
+        if (chosen == null) return;
+        const option = q.options[chosen];
+        if (!option || !option.scores) return;
+        Object.keys(option.scores).forEach((key) => {
+          traitScores[key] = (traitScores[key] || 0) + option.scores[key];
+        });
+      });
+
+      const personaTraitMap = {
+        gatekeeper: 'conservative',
+        passing_wealth: 'low_worth',
+        fragile_player: 'weak',
+        hidden_ceiling: 'ceiling',
+        reservoir: 'worthy',
+        breaker: 'active'
+      };
+
+      let bestPersona = PERSONAS[0];
+      let bestScore = -1;
+
+      PERSONAS.forEach((p) => {
+        const mainTrait = personaTraitMap[p.id];
+        let score = traitScores[mainTrait] || 0;
+        const aux = p.traits;
+        score += (traitScores[aux.wealth_psych] || 0) * 0.5;
+        score += (traitScores[aux.risk] || 0) * 0.5;
+        score += (traitScores[aux.behavior] || 0) * 0.5;
+        if (score > bestScore) {
+          bestScore = score;
+          bestPersona = p;
+        }
+      });
+
+      const dimensions = computeDimensionScores(answers);
+      return { persona: bestPersona, dimensions };
+    }
+
+    function computeDimensionScores(answers) {
+      const positiveTraits = {
+        wealth_psych: { worthy: 3, free: 3, conservative: 1, anxious: -1, low_worth: -1, ceiling: -1 },
+        risk: { stable: 3, high: 2, active: 1, mid: 1, low: 0, weak: -1, hesitate: -1 },
+        behavior: { balance: 3, active: 2, save: 1, spend: -1, hesitate: -1 }
+      };
+
+      const totals = { wealth_psych: 0, risk: 0, behavior: 0 };
+      const counts = { wealth_psych: 0, risk: 0, behavior: 0 };
+
+      QUESTIONS.forEach((q, qi) => {
+        const chosen = answers[qi];
+        if (chosen == null) return;
+        const option = q.options[chosen];
+        if (!option || !option.scores) return;
+
+        const dim = q.dimension;
+        let score = 0;
+        Object.keys(option.scores).forEach((key) => {
+          const w = positiveTraits[dim][key];
+          if (w != null) score += w * option.scores[key];
+        });
+        totals[dim] += score;
+        counts[dim]++;
+      });
+
+      const result = {};
+      Object.keys(totals).forEach((dim) => {
+        const cnt = counts[dim] || 1;
+        const raw = totals[dim] / cnt;
+        result[dim] = Math.max(15, Math.min(98, Math.round(((raw + 3) / 9) * 100)));
+      });
+      return result;
+    }
+
+    const state = {
+      screen: 'index',
+      currentIndex: 0,
+      answers: [],
+      isTransitioning: false,
+      currentPersona: PERSONAS[0]
+    };
+
+    const viewIndex = document.getElementById('view-index');
+    const viewQuiz = document.getElementById('view-quiz');
+    const viewResult = document.getElementById('view-result');
+    const navTitle = document.getElementById('navTitle');
+    const navBackBtn = document.getElementById('navBackBtn');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const questionDim = document.getElementById('questionDim');
+    const questionText = document.getElementById('questionText');
+    const optionsList = document.getElementById('optionsList');
+    const prevQuestionBtn = document.getElementById('prevQuestionBtn');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.hidden = true;
+      }, 2400);
+    }
+
+    function switchScreen(name) {
+      state.screen = name;
+      viewIndex.hidden = name !== 'index';
+      viewQuiz.hidden = name !== 'quiz';
+      viewResult.hidden = name !== 'result';
+      navBackBtn.hidden = name === 'index';
+
+      if (name === 'index') navTitle.textContent = '财富承载力测试';
+      if (name === 'quiz') navTitle.textContent = '答题中';
+      if (name === 'result') navTitle.textContent = '测试结果';
+
+      document.querySelector('.view-container').scrollTop = 0;
+    }
+
+    function renderQuestion() {
+      const idx = state.currentIndex;
+      const total = QUESTIONS.length;
+      const q = QUESTIONS[idx];
+
+      progressFill.style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+      progressText.textContent = `${idx + 1} / ${total}`;
+      questionDim.textContent = `维度：${DIMENSIONS[q.dimension]}`;
+      questionText.textContent = q.text;
+      prevQuestionBtn.disabled = idx === 0;
+
+      optionsList.textContent = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      const chosen = state.answers[idx];
+
+      q.options.forEach((opt, oi) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option' + (chosen === oi ? ' selected' : '');
+
+        const letter = document.createElement('span');
+        letter.className = 'option-letter';
+        letter.textContent = letters[oi];
+
+        const text = document.createElement('span');
+        text.className = 'option-text';
+        text.textContent = opt.text;
+
+        btn.appendChild(letter);
+        btn.appendChild(text);
+
+        btn.addEventListener('click', () => handleSelectOption(oi, btn));
+        optionsList.appendChild(btn);
+      });
+    }
+
+    function handleSelectOption(oi, btnEl) {
+      if (state.isTransitioning) return;
+      state.isTransitioning = true;
+      state.answers[state.currentIndex] = oi;
+
+      Array.from(optionsList.children).forEach((el) => el.classList.remove('selected'));
+      btnEl.classList.add('selected');
+
+      setTimeout(() => {
+        state.isTransitioning = false;
+        if (state.currentIndex + 1 < QUESTIONS.length) {
+          state.currentIndex++;
+          renderQuestion();
+        } else {
+          const res = calculateResult(state.answers);
+          renderResult(res.persona, res.dimensions);
+          switchScreen('result');
+        }
+      }, 220);
+    }
+
+    function renderRadarSvg(dimScores) {
+      const wrap = document.getElementById('radarWrap');
+      wrap.textContent = '';
+
+      const size = 210;
+      const cx = size / 2;
+      const cy = size / 2 + 10;
+      const maxR = 68;
+      const angles = [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6];
+      const labels = ['财富心理', '风险承载', '行为决策'];
+      const vals = [dimScores.wealth_psych, dimScores.risk, dimScores.behavior];
+
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('width', String(size));
+      svg.setAttribute('height', String(size - 14));
+      svg.setAttribute('viewBox', `0 0 ${size} ${size - 14}`);
+      svg.setAttribute('aria-label', '三维承载力雷达图');
+
+      [0.33, 0.66, 1].forEach((ratio) => {
+        const poly = document.createElementNS(ns, 'polygon');
+        const pts = angles.map((a) => {
+          const x = (cx + Math.cos(a) * maxR * ratio).toFixed(1);
+          const y = (cy + Math.sin(a) * maxR * ratio).toFixed(1);
+          return `${x},${y}`;
+        }).join(' ');
+        poly.setAttribute('points', pts);
+        poly.setAttribute('fill', 'none');
+        poly.setAttribute('stroke', 'rgba(255,255,255,0.14)');
+        poly.setAttribute('stroke-width', '1');
+        svg.appendChild(poly);
+      });
+
+      angles.forEach((a, i) => {
+        const x2 = cx + Math.cos(a) * maxR;
+        const y2 = cy + Math.sin(a) * maxR;
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', String(cx));
+        line.setAttribute('y1', String(cy));
+        line.setAttribute('x2', x2.toFixed(1));
+        line.setAttribute('y2', y2.toFixed(1));
+        line.setAttribute('stroke', 'rgba(255,255,255,0.14)');
+        line.setAttribute('stroke-width', '1');
+        svg.appendChild(line);
+
+        const lx = cx + Math.cos(a) * (maxR + 18);
+        const ly = cy + Math.sin(a) * (maxR + 16);
+        const txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', lx.toFixed(1));
+        txt.setAttribute('y', (ly + 4).toFixed(1));
+        txt.setAttribute('fill', '#CFCBE0');
+        txt.setAttribute('font-size', '12');
+        txt.setAttribute('text-anchor', 'middle');
+        txt.textContent = labels[i];
+        svg.appendChild(txt);
+      });
+
+      const dataPoly = document.createElementNS(ns, 'polygon');
+      const dataPts = angles.map((a, i) => {
+        const r = maxR * (Math.max(10, vals[i]) / 100);
+        return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`;
+      }).join(' ');
+      dataPoly.setAttribute('points', dataPts);
+      dataPoly.setAttribute('fill', 'rgba(245, 201, 123, 0.28)');
+      dataPoly.setAttribute('stroke', '#F5C97B');
+      dataPoly.setAttribute('stroke-width', '2');
+      svg.appendChild(dataPoly);
+
+      angles.forEach((a, i) => {
+        const r = maxR * (Math.max(10, vals[i]) / 100);
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', (cx + Math.cos(a) * r).toFixed(1));
+        dot.setAttribute('cy', (cy + Math.sin(a) * r).toFixed(1));
+        dot.setAttribute('r', '4');
+        dot.setAttribute('fill', '#F5C97B');
+        svg.appendChild(dot);
+      });
+
+      wrap.appendChild(svg);
+    }
+
+    function renderResult(persona, dimScores) {
+      state.currentPersona = persona;
+      document.getElementById('personaEmoji').textContent = persona.emoji;
+      document.getElementById('personaName').textContent = `你是「${persona.name}」`;
+      document.getElementById('personaTagline').textContent = persona.tagline;
+      document.getElementById('personaSummary').textContent = persona.summary;
+      document.getElementById('personaPain').textContent = persona.pain;
+      document.getElementById('personaSuggestion').textContent = persona.suggestion;
+
+      renderRadarSvg(dimScores);
+
+      const dimList = document.getElementById('dimensionList');
+      dimList.textContent = '';
+      const entries = [
+        { label: DIMENSIONS.wealth_psych, val: dimScores.wealth_psych },
+        { label: DIMENSIONS.risk, val: dimScores.risk },
+        { label: DIMENSIONS.behavior, val: dimScores.behavior }
+      ];
+
+      entries.forEach((item) => {
+        const row = document.createElement('div');
+        const labelRow = document.createElement('div');
+        labelRow.className = 'dimension-label';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = item.label;
+
+        const valSpan = document.createElement('span');
+        valSpan.className = 'dimension-value';
+        valSpan.textContent = `${item.val} 分`;
+
+        labelRow.appendChild(nameSpan);
+        labelRow.appendChild(valSpan);
+
+        const bar = document.createElement('div');
+        bar.className = 'dimension-bar';
+        const fill = document.createElement('div');
+        fill.className = 'dimension-fill';
+        fill.style.width = `${item.val}%`;
+        bar.appendChild(fill);
+
+        row.appendChild(labelRow);
+        row.appendChild(bar);
+        dimList.appendChild(row);
+      });
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      state.currentIndex = 0;
+      state.answers = [];
+      state.isTransitioning = false;
+      renderQuestion();
+      switchScreen('quiz');
+    });
+
+    prevQuestionBtn.addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    navBackBtn.addEventListener('click', () => {
+      if (state.screen === 'quiz' && state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      } else {
+        switchScreen('index');
+      }
+    });
+
+    document.getElementById('shareBtn').addEventListener('click', () => {
+      const p = state.currentPersona;
+      const shareText = `我刚刚测出我的财富人格是「${p.name}」（${p.tagline}），你也来测测你的财富承载力吧！`;
+      const shareUrl = window.location.href;
+
+      if (navigator.share && /^https?:/.test(shareUrl)) {
+        navigator.share({
+          title: '财富承载力测试',
+          text: shareText,
+          url: shareUrl
+        }).catch(() => {
+          // 用户取消系统分享不提示错误
+        });
+        return;
+      }
+
+      const fullCopy = /^https?:/.test(shareUrl) ? `${shareText} ${shareUrl}` : shareText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullCopy).then(() => {
+          showToast('已复制测试结果，快发给朋友一起测吧');
+        }).catch(() => {
+          copyTextFallback(fullCopy);
+          showToast('已复制测试结果，快发给朋友一起测吧');
+        });
+      } else {
+        copyTextFallback(fullCopy);
+        showToast('已复制测试结果，快发给朋友一起测吧');
+      }
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      state.currentIndex = 0;
+      state.answers = [];
+      switchScreen('index');
+    });
+  </script>
+</body>
+</html>
