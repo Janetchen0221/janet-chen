@@ -60,4 +60,5 @@ buildScrollSvg=function(events,members,start){let svg=beforeJourneySvg(events,me
  return svg;
 };
 const beforeJourneyGenerate=genResult;
-genResult=function(){beforeJourneyGenerate();const card=scrollCard();if(!card)return;const kicker=card.querySelector('.scroll-kicker');if(kicker)kicker.textContent='人生旅程 · LIFE JOURNEY';};
+genResult=function(){beforeJourneyGenerate();const card=scrollCard();if(!card)return;const kicker=card.querySelector('.scroll-kicker');if(kicker)kicker.textContent='人生旅程 · LIFE JOURNEY';
+ const cap=card.querySelector('.scroll-caption');if(cap){const ev=futurePlaced();const sum=ev.reduce((s,p)=>s+budgetOf(p),0);const unfilled=ev.filter(p=>budgetOf(p)<=0).length;if(sum>0)cap.insertAdjacentHTML('beforeend',`<br>合计预估约 <b>${sum} 万</b>${unfilled?`（另有${unfilled}件预算待填）`:''} · 点击时间轴上的事件可改金额。`);}};
