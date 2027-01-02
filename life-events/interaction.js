@@ -50,7 +50,7 @@ function placeAt(data,age,id){
  else placed.push({...data,age,memberId:activeMember,id:'p'+Date.now()+Math.random().toString(36).slice(2,7)});
  save();renderTimeline();renderMembers();$('result').classList.remove('show');
 }
-onLaneClick=function(e,ci){if(!selectedEvent){$('hint').className='hint show';$('hint').textContent=`「${CATEGORIES[ci].name}」这一行：请先选择家庭成员，再从上方长按大事标签拖入。`;return;}const target=dropInfo(e.clientX,e.clientY,selectedEvent);if(target)placeAt(selectedEvent,target.age);else{$('hint').textContent='请将标签放入它所属的类别行，并避开左侧标题栏。';}};
+onLaneClick=function(e,ci){if(!selectedEvent){$('hint').className='hint show';$('hint').textContent=`「${CATEGORIES[ci].name}」这一行：请先选择家庭成员，再从上方长按大事标签拖入。`;return;}const target=dropInfo(e.clientX,e.clientY,selectedEvent);if(target)placeAt(selectedEvent,target.age,null,target.memberId);else{$('hint').textContent='请将标签放入它所属的类别行，并避开左侧标题栏。';}};
 updateHint=function(){const m=MEMBERS.find(m=>m.id===activeMember);$('hint').className='hint show';$('hint').textContent=selectedEvent?`已选「${selectedEvent.name}」：按住并拖入对应类别行（当前成员：${m.name}）。`:`先选家庭成员，按住大事标签约0.3秒，拖入对应行后松手；拖到屏幕边缘可自动滚动。`;};
 let drag=null, suppressUntil=0;
 document.addEventListener('pointerdown',e=>{
@@ -79,7 +79,7 @@ function scrollDrag(){
  drawDrag();drag.frame=requestAnimationFrame(scrollDrag);
 }
 document.addEventListener('pointermove',e=>{if(!drag||drag.pointerId!==e.pointerId)return;drag.x=e.clientX;drag.y=e.clientY;if(!drag.active&&Math.hypot(drag.x-drag.startX,drag.y-drag.startY)>6){clearTimeout(drag.timer);drag.active=true;drag.ghost=document.createElement('div');drag.ghost.className='drag-ghost';document.body.append(drag.ghost);drag.frame=requestAnimationFrame(scrollDrag);}if(drag.active){e.preventDefault();drawDrag();}},{passive:false});
-function endDrag(e,cancel){if(!drag||e.pointerId!==drag.pointerId)return;const d=drag;clearTimeout(d.timer);cancelAnimationFrame(d.frame);if(d.active){suppressUntil=Date.now()+600;const target=cancel?null:dropInfo(e.clientX,e.clientY,d.data);if(target)placeAt(d.data,target.age,d.id);d.ghost?.remove();}drag=null;document.querySelectorAll('.drop-target').forEach(el=>el.classList.remove('drop-target'));}
+function endDrag(e,cancel){if(!drag||e.pointerId!==drag.pointerId)return;const d=drag;clearTimeout(d.timer);cancelAnimationFrame(d.frame);if(d.active){suppressUntil=Date.now()+600;const target=cancel?null:dropInfo(e.clientX,e.clientY,d.data);if(target)placeAt(d.data,target.age,d.id,target.memberId);d.ghost?.remove();}drag=null;document.querySelectorAll('.drop-target').forEach(el=>el.classList.remove('drop-target'));}
 document.addEventListener('pointerup',e=>endDrag(e,false));document.addEventListener('pointercancel',e=>endDrag(e,true));
 document.addEventListener('click',e=>{if(Date.now()<suppressUntil){e.stopImmediatePropagation();e.preventDefault();}else if(e.target.closest('.ev-dot')){e.stopImmediatePropagation();const p=placed.find(p=>p.id===e.target.closest('.ev-dot').dataset.placed);if(p&&confirm(`删除「${p.name}」？（长按可移动）`))removeEvent(p.id);} },true);
 const originalGen=genResult;
