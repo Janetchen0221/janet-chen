@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人生大事表 · 家庭人生时间轴</title>
+<meta name="description" content="把家庭成员的人生大事摆到时间轴上，一眼看清人生各阶段的财务压力，提前规划。">
+<style>
+:root{
+  --bg:#0f0e0c; --bg2:#161410; --surface:#1c1a15; --surface2:#242018;
+  --border:rgba(212,175,55,.18); --border2:rgba(212,175,55,.08);
+  --text:#f0ece4; --text2:#a09880;
+  --gold:#d4af37; --gold2:#f0d060; --gold-dim:rgba(212,175,55,.12);
+  --radius:18px;
+  --rd:#e74c3c; --gn:#27ae60; --bl:#4a7abd;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.6; padding-bottom:60px;
+}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 18px}
+h1{font-size:1.5rem;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+h1 .gold{color:var(--gold)}
+.sub{color:var(--text2);font-size:.86rem;margin-top:6px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-top:18px}
+.card h2{font-size:.98rem;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+
+/* 成员栏 */
+.member-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.member{
+  flex:1;min-width:90px;padding:12px 10px;border-radius:12px;cursor:pointer;
+  border:1.5px solid var(--border);background:var(--surface2);text-align:center;
+  transition:.15s;position:relative;
+}
+.member .dot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+.member .mname{font-size:.9rem;font-weight:700}
+.member.active{border-color:var(--gold);background:var(--gold-dim);box-shadow:0 0 0 3px rgba(212,175,55,.12)}
+
+/* 事件库 */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cat{border:1px solid var(--border);border-radius:12px;background:var(--bg2);overflow:hidden}
+.cat-head{padding:10px 12px;font-weight:700;font-size:.88rem;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border2)}
+.ev-grid{padding:8px;display:flex;flex-wrap:wrap;gap:6px}
+.ev{
+  padding:6px 10px;border-radius:9px;cursor:pointer;font-size:.8rem;
+  background:var(--surface2);border:1px solid var(--border2);transition:.12s;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.ev:hover{border-color:var(--gold)}
+.ev.selected{background:var(--gold-dim);border-color:var(--gold);box-shadow:0 0 0 2px rgba(212,175,55,.15)}
+.ev .tag{font-size:.62rem;color:var(--text2)}
+
+/* 提示条 */
+.hint{
+  margin-top:14px;padding:10px 14px;border-radius:10px;font-size:.85rem;
+  background:var(--gold-dim);border:1px solid var(--gold);display:none;
+}
+.hint.show{display:block}
+
+/* 时间轴 */
+.tl-card{margin-top:18px}
+.tl-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--bg2)}
+.tl{position:relative;height:auto}
+/* 年龄刻度 */
+.tl-ticks{position:relative;height:30px;border-bottom:1px solid var(--border2)}
+.tl-tick{position:absolute;top:0;font-size:.62rem;color:var(--text2);transform:translateX(-50%)}
+.tl-tick.major{color:var(--text);font-weight:700;font-size:.68rem}
+/* 生命周期色带 */
+.tl-bands{position:relative;height:26px}
+.tl-band{position:absolute;top:2px;bottom:2px;display:flex;align-items:center;justify-content:center;font-size:.62rem;color:rgba(255,255,255,.75);overflow:hidden;white-space:nowrap}
+/* 泳道 */
+.tl-lane{position:relative;height:58px;border-top:1px solid var(--border2)}
+.tl-lane .lane-label{position:sticky;left:0;display:inline-block;z-index:5;height:100%;padding:0 8px;font-size:.78rem;font-weight:700;display:flex;align-items:center;background:var(--surface2);border-right:1px solid var(--border2);min-width:74px}
+.tl-lane .lane-label .lc{color:var(--gold)}
+/* 事件气泡 */
+.ev-dot{position:absolute;transform:translateX(-50%);top:6px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;border:2px solid;transition:.12s;z-index:4}
+.ev-dot:hover{transform:translateX(-50%) scale(1.12);z-index:6}
+.ev-dot .tooltip{display:none;position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:#000;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:.72rem;white-space:nowrap;z-index:20;color:var(--text)}
+.ev-dot:hover .tooltip{display:block}
+/* 重叠警报标记 */
+.warn-marker{position:absolute;top:0;transform:translateX(-50%);font-size:.8rem;z-index:7;cursor:pointer}
+
+/* 按钮 */
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.btn{
+  padding:12px 22px;border-radius:10px;border:none;cursor:pointer;font-size:.9rem;font-weight:700;
+  background:linear-gradient(135deg,#d4af37,#b8912a);color:#1a1a1a;transition:.15s;
+}
+.btn:hover{opacity:.9}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text2)}
+.btn.green{background:linear-gradient(135deg,#1a6b3a,#27ae60);color:#fff}
+
+/* 结果面板 */
+.result{display:none}
+.result.show{display:block}
+.tl-list{list-style:none}
+.tl-list li{padding:10px 12px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:10px;font-size:.86rem}
+.tl-list .stage{font-size:.66rem;padding:2px 8px;border-radius:8px;background:var(--gold-dim);color:var(--gold);white-space:nowrap}
+.tl-list .age{font-weight:700;color:var(--gold);min-width:44px;text-align:right}
+.tl-list .need{font-size:.66rem;padding:2px 7px;border-radius:7px;background:rgba(74,122,189,.18);color:#9bb8e0;white-space:nowrap}
+.need-sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.need-box{border:1px solid var(--border2);border-radius:10px;padding:12px;background:var(--bg2)}
+.need-box .nb-n{font-size:.78rem;color:var(--text2)}
+.need-box .nb-v{font-size:1.2rem;font-weight:700;color:var(--gold);margin-top:2px}
+.need-box .nb-a{font-size:.68rem;color:var(--text2);margin-top:4px;line-height:1.4}
+.score-box{background:linear-gradient(135deg,var(--gold-dim),rgba(216,167,177,.08));border:1px solid var(--gold);border-radius:12px;padding:16px;margin-top:14px}
+.score-box .sc{font-size:1.6rem;font-weight:800;color:var(--gold)}
+.cta-box{margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#1a3a5c,#2c5f8a);text-align:center;color:#fff}
+.cta-box .big{font-size:1.05rem;font-weight:700;margin-bottom:6px}
+.cta-box .sm{font-size:.84rem;opacity:.88;line-height:1.7;margin-bottom:14px}
+.cta-box a{display:inline-block;margin:4px;padding:10px 20px;border-radius:10px;text-decoration:none;font-weight:700;font-size:.88rem}
+.cta-box a.fin{background:#d4af37;color:#1a1a1a}
+.cta-box a.wx{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)}
+
+footer{margin-top:32px;text-align:center;color:var(--text2);font-size:.76rem;line-height:1.8}
+footer a{color:var(--text2)}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.76rem;color:var(--text2)}
+.legend .lg{display:inline-flex;align-items:center;gap:5px}
+.legend .lg .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+@media(max-width:640px){
+  h1{font-size:1.25rem}
+  .cat-grid{grid-template-columns:1fr 1fr}
+  .tl-lane .lane-label{min-width:60px;font-size:.7rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>🗓️ <span>人生大事表</span><span class="gold">Life Events</span></h1>
+  <p class="sub">把家庭成员的人生大事摆到时间轴上，一眼看清每个阶段要准备多少钱 —— 对应你的家庭生命周期图。</p>
+
+  <!-- 成员 -->
+  <div class="member-bar" id="memberBar"></div>
+  <div class="legend" id="legend"></div>
+
+  <!-- 事件库 -->
+  <div class="card">
+    <h2>🎯 选择人生大事（点击选中，再点时间轴放置）</h2>
+    <div class="cat-grid" id="catGrid"></div>
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <!-- 时间轴 -->
+  <div class="card tl-card">
+    <h2>📅 家庭时间轴 <span style="font-size:.72rem;color:var(--text2);font-weight:400">（横轴＝你的年龄，颜色＝家庭成员，点击气泡可删除）</span></h2>
+    <div class="tl-scroll" id="tlScroll">
+      <div class="tl" id="tl"></div>
+    </div>
+  </div>
+
+  <!-- 操作 -->
+  <div class="btn-row">
+    <button class="btn" onclick="genResult()">✨ 生成我的家庭大事图</button>
+    <button class="btn ghost" onclick="clearAll()">🗑️ 清空重来</button>
+  </div>
+
+  <!-- 结果 -->
+  <div class="result" id="result">
+    <div class="card">
+      <h2>🧭 我的家庭人生大事全景</h2>
+      <div class="score-box">
+        <div>家庭规划复杂度 <span class="sc" id="scoreVal"></span></div>
+        <div style="font-size:.82rem;color:var(--text2);margin-top:6px" id="scoreDesc"></div>
+      </div>
+      <div style="margin-top:14px;font-weight:700;font-size:.9rem;color:var(--gold)">📋 按时间排序的大事清单</div>
+      <ul class="tl-list" id="eventList"></ul>
+      <div style="margin-top:14px;font-weight:700;font-size:.9rem;color:var(--gold)">💰 财务需求汇总（对应你的财务报告系统）</div>
+      <div class="need-sum" id="needSum"></div>
+      <div class="cta-box">
+        <div class="big">👩‍💼 这些大事，要提前规划才有底</div>
+        <div class="sm">每一件人生大事背后都对应一笔钱。用财务报告系统，帮你算清楚<br>教育金、养老金、保障缺口，制定专属方案。</div>
+        <a class="fin" href="https://janetchen0221.github.io/janet-chen/finance/" target="_blank">📊 去做家庭财务梳理 →</a>
+        <a class="wx" href="javascript:void(0)">💬 加微信：hamigua221</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>陳秀娟 Janet Chen · 保誠保險有限公司持牌代理 · 牌照 IH5039 · MDRT · COT</p>
+    <p>本工具仅用于人生规划趣味推演，仅供参考，不构成投资建议。所有保险建议须经个人需求分析后方可提供。</p>
+  </footer>
+</div>
+
+<script>
+// ===== 数据 =====
+const MEMBERS = [
+  {id:'self', name:'自己', color:'#d4af37'},
+  {id:'spouse', name:'配偶', color:'#e06c9f'},
+  {id:'kid', name:'子女', color:'#6cb4a0'},
+  {id:'parent', name:'父母', color:'#8b9dc3'},
+];
+
+const CATEGORIES = [
+  {id:'marriage', name:'婚姻家庭', icon:'👰', events:[
+    {name:'结婚', icon:'💍', age:28, cost:'中', need:'储蓄'},
+    {name:'生一胎', icon:'👶', age:30, cost:'中', need:'保障'},
+    {name:'生二胎', icon:'👶', age:33, cost:'中', need:'保障'},
+    {name:'生三胎', icon:'👶', age:36, cost:'中', need:'保障'},
+  ]},
+  {id:'edu', name:'教育', icon:'🎓', events:[
+    {name:'幼儿园', icon:'🧸', age:33, cost:'小', need:'储蓄'},
+    {name:'中学', icon:'🏫', age:42, cost:'中', need:'教育金'},
+    {name:'大学', icon:'🎓', age:48, cost:'大', need:'教育金'},
+    {name:'海外留学', icon:'✈️', age:50, cost:'大', need:'教育金'},
+  ]},
+  {id:'home', name:'置业', icon:'🏠', events:[
+    {name:'首套房', icon:'🔑', age:30, cost:'大', need:'负债'},
+    {name:'改善房', icon:'🏡', age:40, cost:'大', need:'负债'},
+    {name:'投资房', icon:'🏢', age:45, cost:'大', need:'投资'},
+    {name:'车位', icon:'🚗', age:35, cost:'中', need:'储蓄'},
+  ]},
+  {id:'career', name:'职业', icon:'💼', events:[
+    {name:'创业', icon:'🚀', age:35, cost:'中', need:'保障'},
+    {name:'职业转型', icon:'🔄', age:32, cost:'小', need:'储蓄'},
+    {name:'退休', icon:'🎣', age:60, cost:'大', need:'养老'},
+  ]},
+  {id:'elder', name:'养老', icon:'🌅', events:[
+    {name:'父母养老', icon:'👵', age:50, cost:'大', need:'保障'},
+    {name:'自己退休', icon:'🌇', age:65, cost:'大', need:'养老'},
+    {name:'长期护理', icon:'🏥', age:75, cost:'大', need:'保障'},
+  ]},
+  {id:'health', name:'健康医疗', icon:'🩺', events:[
+    {name:'重疾保障', icon:'🛡️', age:40, cost:'大', need:'保障'},
+    {name:'住院医疗', icon:'💊', age:35, cost:'中', need:'保障'},
+    {name:'意外保障', icon:'🚑', age:30, cost:'中', need:'保障'},
+  ]},
+  {id:'legacy', name:'财富传承', icon:'📜', events:[
+    {name:'子女婚嫁金', icon:'💒', age:55, cost:'中', need:'储蓄'},
+    {name:'遗产规划', icon:'📋', age:70, cost:'大', need:'传承'},
+    {name:'家族信托', icon:'🏛️', age:65, cost:'大', need:'传承'},
+  ]},
+  {id:'life', name:'生活理想', icon:'✨', events:[
+    {name:'环球旅行', icon:'🌍', age:50, cost:'中', need:'储蓄'},
+    {name:'换豪车', icon:'🚘', age:45, cost:'中', need:'消费'},
+    {name:'兴趣爱好', icon:'🎨', age:62, cost:'小', need:'储蓄'},
+  ]},
+];
+
+// 生命周期阶段（对应财务系统 getLcIdx）
+function getStage(age){
+  if(age<25) return {name:'单身期', color:'rgba(216,167,177,.20)'};
+  if(age<35) return {name:'形成期', color:'rgba(212,175,55,.16)'};
+  if(age<55) return {name:'成长期', color:'rgba(74,122,189,.20)'};
+  if(age<65) return {name:'成熟期', color:'rgba(39,174,96,.18)'};
+  return {name:'养老期', color:'rgba(230,126,34,.20)'};
+}
+// 色带分段（不重叠，用于视觉）
+const BANDS = [
+  {s:0,  e:25, name:'单身期', color:'rgba(216,167,177,.22)'},
+  {s:25, e:35, name:'形成期', color:'rgba(212,175,55,.20)'},
+  {s:35, e:55, name:'成长期', color:'rgba(74,122,189,.24)'},
+  {s:55, e:65, name:'成熟期', color:'rgba(39,174,96,.20)'},
+  {s:65, e:101,name:'养老期', color:'rgba(230,126,34,.22)'},
+];
+
+// 财务需求 → 财务系统模块映射
+const NEED_MAP = {
+  '保障':'🛡️ 保险保障（寿险/重疾/医疗）',
+  '教育金':'🎓 教育金储蓄',
+  '养老':'🌅 退休养老金',
+  '储蓄':'💰 储蓄计划',
+  '投资':'📈 投资性资产',
+  '传承':'📜 财富传承规划',
+  '负债':'🏠 房贷/车贷管理',
+  '消费':'🛒 生活消费规划',
+};
+
+// 状态
+const W = 18; // 每岁像素
+const LANE_H = 58;
+const AGE_MAX = 100;
+let activeMember = 'self';
+let selectedEvent = null; // {catId, name, icon, age, cost, need}
+let placed = []; // {id, memberId, name, icon, age, cost, need, catId}
+
+// ===== 工具 =====
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function $(id){return document.getElementById(id);}
+function save(){
+  try{localStorage.setItem('life_events_v1', JSON.stringify({placed, activeMember}));}catch(e){}
+}
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem('life_events_v1'));
+    if(d){ placed = d.placed||[]; activeMember = d.activeMember||'self'; }
+  }catch(e){}
+}
+
+// ===== 渲染成员 =====
+function renderMembers(){
+  const bar = $('memberBar');
+  bar.innerHTML = MEMBERS.map(m=>`
+    <div class="member ${m.id===activeMember?'active':''}" onclick="setMember('${m.id}')">
+      <div><span class="dot" style="background:${m.color}"></span><span class="mname">${m.name}</span></div>
+      <div style="font-size:.66rem;color:var(--text2)">${countMember(m.id)} 件大事</div>
+    </div>`).join('');
+  $('legend').innerHTML = MEMBERS.map(m=>
+    `<span class="lg"><span class="dot" style="background:${m.color}"></span>${m.name}</span>`).join('');
+}
+function countMember(id){return placed.filter(p=>p.memberId===id).length;}
+function setMember(id){activeMember=id;renderMembers();updateHint();}
+
+// ===== 渲染事件库 =====
+function renderCategories(){
+  $('catGrid').innerHTML = CATEGORIES.map(c=>`
+    <div class="cat">
+      <div class="cat-head">${c.icon} ${c.name}</div>
+      <div class="ev-grid">
+        ${c.events.map(e=>{
+          const sel = selectedEvent && selectedEvent.catId===c.id && selectedEvent.name===e.name;
+          return `<div class="ev ${sel?'selected':''}" onclick="selectEvent('${c.id}','${esc(e.name)}')">
+            ${e.icon} ${e.name}<span class="tag">${e.age}岁·${e.cost}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`).join('');
+}
+function selectEvent(catId, name){
+  const c = CATEGORIES.find(x=>x.id===catId);
+  const e = c.events.find(x=>x.name===name);
+  selectedEvent = {catId, name:e.name, icon:e.icon, age:e.age, cost:e.cost, need:e.need};
+  renderCategories();
+  updateHint();
+}
+
+function updateHint(){
+  const h = $('hint');
+  if(selectedEvent){
+    const m = MEMBERS.find(x=>x.id===activeMember);
+    h.className='hint show';
+    h.innerHTML = `已选中「<strong>${selectedEvent.icon} ${esc(selectedEvent.name)}</strong>」—— 请点击下方时间轴选择年龄（当前成员：<span style="color:${m.color};font-weight:700">${m.name}</span>，建议 ${selectedEvent.age} 岁）`;
+  }else{
+    h.className='hint';
+  }
+}
+
+// ===== 渲染时间轴 =====
+function renderTimeline(){
+  const tl = $('tl');
+  const totalW = (AGE_MAX+1) * W;
+  let html = '';
+
+  // 年龄刻度
+  html += `<div class="tl-ticks" style="width:${totalW}px">`;
+  for(let a=0;a<=AGE_MAX;a+=5){
+    const major = a%10===0;
+    html += `<div class="tl-tick ${major?'major':''}" style="left:${a*W}px">${a}</div>`;
+  }
+  html += `</div>`;
+
+  // 生命周期色带
+  html += `<div class="tl-bands" style="width:${totalW}px">`;
+  BANDS.forEach(b=>{
+    html += `<div class="tl-band" style="left:${b.s*W}px;width:${(b.e-b.s)*W}px;background:${b.color}">${b.name}</div>`;
+  });
+  html += `</div>`;
+
+  // 泳道（8 类）
+  CATEGORIES.forEach((c, ci)=>{
+    html += `<div class="tl-lane" data-ci="${ci}" style="width:${totalW}px" onclick="onLaneClick(event,${ci})">
+      <div class="lane-label">${c.icon} <span class="lc">${c.name}</span></div>
+    </div>`;
+  });
+
+  // 事件气泡
+  placed.forEach(p=>{
+    const ci = CATEGORIES.findIndex(c=>c.id===p.catId);
+    const m = MEMBERS.find(x=>x.id===p.memberId);
+    const color = m?m.color:'#d4af37';
+    html += `<div class="ev-dot" style="left:${p.age*W}px;top:${(30+26)+ci*LANE_H}px;background:${color}22;border-color:${color}" onclick="removeEvent('${p.id}')" title="${m.name}·${p.name}·${p.age}岁">
+      ${p.icon}
+      <div class="tooltip">${m.name}·${p.name}·${p.age}岁·${p.need}</div>
+    </div>`;
+  });
+
+  // 重叠警报标记
+  const warnAges = getWarnAges();
+  warnAges.forEach(wa=>{
+    html += `<div class="warn-marker" style="left:${wa.age*W}px;top:${30+26}px" title="${wa.age}岁有 ${wa.count} 件大事重叠">⚠️</div>`;
+  });
+
+  tl.innerHTML = html;
+}
+
+function getWarnAges(){
+  const map = {};
+  placed.forEach(p=>{ map[p.age] = (map[p.age]||0)+1; });
+  return Object.keys(map).filter(a=>map[a]>=3).map(a=>({age:+a, count:map[a]}));
+}
+
+function onLaneClick(e, ci){
+  if(!selectedEvent){ return; }
+  const lane = e.currentTarget;
+  const rect = lane.getBoundingClientRect();
+  const x = e.clientX - rect.left + $('tlScroll').scrollLeft;
+  const age = Math.max(0, Math.min(AGE_MAX, Math.round(x / W)));
+  const c = CATEGORIES[ci];
+  // 放置到选中事件所属类别（若点击了别的类别，仍放回事件自身类别，但用点击的年龄）
+  const targetCi = CATEGORIES.findIndex(cc=>cc.id===selectedEvent.catId);
+  if(targetCi !== ci){
+    // 提示：点击了错误类别行，仍按事件类别放置
+  }
+  const id = 'p'+Date.now()+Math.random().toString(36).slice(2,6);
+  placed.push({
+    id, memberId:activeMember,
+    catId:selectedEvent.catId,
+    name:selectedEvent.name, icon:selectedEvent.icon,
+    age, cost:selectedEvent.cost, need:selectedEvent.need
+  });
+  save();
+  renderTimeline();
+  renderMembers();
+  // 不取消选中，方便连续放置同类事件
+  updateHint();
+}
+
+function removeEvent(id){
+  placed = placed.filter(p=>p.id!==id);
+  save();
+  renderTimeline();
+  renderMembers();
+}
+
+function clearAll(){
+  if(!confirm('确定清空所有已放置的大事吗？')) return;
+  placed = [];
+  selectedEvent = null;
+  save();
+  renderTimeline();
+  renderMembers();
+  renderCategories();
+  updateHint();
+  $('result').classList.remove('show');
+}
+
+// ===== 生成结果 =====
+function genResult(){
+  if(placed.length===0){ alert('请先放置一些人生大事'); return; }
+  const sorted = [...placed].sort((a,b)=>a.age-b.age);
+
+  // 规划复杂度评分
+  const bigCount = placed.filter(p=>p.cost==='大').length;
+  const warnCount = getWarnAges().length;
+  let score = 100 - bigCount*10 - warnCount*15;
+  score = Math.max(0, Math.min(100, score));
+  let level, desc;
+  if(score>=70){ level='低'; desc='人生大事分布较分散，财务压力相对可控，按部就班提前准备即可。'; }
+  else if(score>=40){ level='中'; desc='有几件大额支出需要提前规划，建议尽快启动教育金、养老金和保障配置。'; }
+  else { level='高'; desc='大额支出集中、多件大事重叠，财务压力较大，强烈建议尽快做一次完整的家庭财务梳理。'; }
+  $('scoreVal').textContent = score + ' 分 · ' + level;
+  $('scoreDesc').textContent = desc;
+
+  // 大事清单
+  $('eventList').innerHTML = sorted.map(p=>{
+    const m = MEMBERS.find(x=>x.id===p.memberId);
+    const st = getStage(p.age);
+    return `<li>
+      <span style="font-size:1.1rem">${p.icon}</span>
+      <span style="color:${m.color};font-weight:700;min-width:36px">${m.name}</span>
+      <span style="flex:1">${esc(p.name)}</span>
+      <span class="stage">${st.name}</span>
+      <span class="need">${p.need}</span>
+      <span class="age">${p.age}岁</span>
+    </li>`;
+  }).join('');
+
+  // 财务需求汇总
+  const needCount = {};
+  placed.forEach(p=>{ needCount[p.need] = (needCount[p.need]||0)+1; });
+  $('needSum').innerHTML = Object.keys(needCount).map(n=>`
+    <div class="need-box">
+      <div class="nb-n">${n}</div>
+      <div class="nb-v">${needCount[n]} 件</div>
+      <div class="nb-a">${NEED_MAP[n]||''}</div>
+    </div>`).join('');
+
+  $('result').classList.add('show');
+  $('result').scrollIntoView({behavior:'smooth'});
+}
+
+// ===== 初始化 =====
+load();
+renderMembers();
+renderCategories();
+renderTimeline();
+updateHint();
+</script>
+</body>
+</html>
