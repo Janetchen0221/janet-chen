@@ -141,14 +141,26 @@ footer a{color:var(--text2)}
 
   <!-- 事件库 -->
   <div class="card">
-    <h2>🎯 选择人生大事（点击选中，再点时间轴放置）</h2>
+    <h2>🎯 人生大事标签（按住拖入下方表格）</h2>
     <div class="cat-grid" id="catGrid"></div>
     <div class="hint" id="hint"></div>
   </div>
 
   <!-- 时间轴 -->
+  <div class="card" id="profileCard">
+    <h2>👤 先填写你的家庭基本信息</h2>
+    <div class="profile-grid">
+      <label>你的称呼（可选）<input id="playerName" maxlength="30" placeholder="例如：Janet"></label>
+      <label>你的当前年龄<input id="playerAge" type="number" min="0" max="100" placeholder="例如：42"></label>
+      <label>家庭状况<select id="familyStatus"><option value="">请选择（可选）</option><option>单身</option><option>已婚／伴侣</option><option>育有子女</option><option>其他</option></select></label>
+      <label>配偶当前年龄（可选）<input id="spouseAge" type="number" min="0" max="100"></label>
+      <label>子女当前年龄（可选）<input id="kidAge" type="number" min="0" max="100"></label>
+      <label>父母当前年龄（可选）<input id="parentAge" type="number" min="0" max="100"></label>
+    </div>
+    <p id="profileSummary" class="sub">时间轴统一以你的年龄为基准。信息只保存在当前浏览器，不上传。</p>
+  </div>
   <div class="card tl-card">
-    <h2>📅 家庭时间轴 <span style="font-size:.72rem;color:var(--text2);font-weight:400">（横轴＝你的年龄，颜色＝家庭成员，点击气泡可删除）</span></h2>
+    <h2>📅 家庭时间轴 <span style="font-size:.72rem;color:var(--text2);font-weight:400">（横轴＝你的年龄；先选成员，长按标签拖入对应行；已有标签也可拖动）</span></h2>
     <div class="tl-scroll" id="tlScroll">
       <div class="tl" id="tl"></div>
     </div>
@@ -491,5 +503,6 @@ renderCategories();
 renderTimeline();
 updateHint();
 </script>
+<script src="interaction.js?v=2"></script>
 </body>
 </html>
