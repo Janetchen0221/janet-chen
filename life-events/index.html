@@ -143,6 +143,7 @@ footer a{color:var(--text2)}
   <div class="card">
     <h2>🎯 人生大事标签（按住拖入下方表格）</h2>
     <div class="cat-grid" id="catGrid"></div>
+    <div class="custom-add"><label for="customLabel">自定义大事</label><input id="customLabel" maxlength="24" placeholder="例如：孩子留学、环游世界"><button class="btn" onclick="addCustomTag()">＋ 添加标签</button><span id="customStatus" role="status"></span></div>
     <div class="hint" id="hint"></div>
   </div>
 
@@ -160,7 +161,7 @@ footer a{color:var(--text2)}
     <p id="profileSummary" class="sub">时间轴统一以你的年龄为基准。信息只保存在当前浏览器，不上传。</p>
   </div>
   <div class="card tl-card">
-    <h2>📅 家庭时间轴 <span style="font-size:.72rem;color:var(--text2);font-weight:400">（横轴＝你的年龄；先选成员，长按标签拖入对应行；已有标签也可拖动）</span></h2>
+    <h2>📅 家庭时间轴 <span style="font-size:.72rem;color:var(--text2);font-weight:400">（纵轴＝家庭成员；横轴＝从你当前年龄开始的未来；拖到谁的行就属于谁）</span></h2>
     <div class="tl-scroll" id="tlScroll">
       <div class="tl" id="tl"></div>
     </div>
@@ -503,6 +504,7 @@ renderCategories();
 renderTimeline();
 updateHint();
 </script>
-<script src="interaction.js?v=2"></script>
+<script src="interaction.js?v=3"></script>
+<script src="future.js?v=3"></script>
 </body>
 </html>
