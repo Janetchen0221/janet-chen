@@ -136,14 +136,14 @@ footer a{color:var(--text2)}
   <p class="sub">把家庭成员的人生大事摆到时间轴上，一眼看清每个阶段要准备多少钱 —— 对应你的家庭生命周期图。</p>
 
   <!-- 成员 -->
-  <div class="card" id="peopleCard"><h2>👨‍👩‍👧 家庭成员标签（每个标签代表一个人）</h2><p class="sub">长按成员标签，拖入下方表格左侧纵轴；也可拖动行标题调整顺序。轻点标签可快速加入。</p>
+  <div class="card" id="peopleCard"><h2>👨‍👩‍👧 家庭成员标签（每个标签代表一个人）</h2><p class="sub">长按成员标签，向上拖入时间轴左侧纵轴；也可拖动行标题调整顺序。轻点标签可快速加入。</p>
   <div class="member-bar" id="memberBar"></div>
   <div class="custom-add"><label for="personName">成员姓名</label><input id="personName" maxlength="20" placeholder="例如：爸爸、小明"><label for="personAge">当前年龄（可选）</label><input id="personAge" type="number" min="0" max="100" style="flex:0 0 76px;min-width:76px"><button class="btn" onclick="addPerson()">＋ 添加成员标签</button><span id="personStatus" role="status"></span></div></div>
   <div class="legend" id="legend"></div>
 
   <!-- 事件库 -->
   <div class="card">
-    <h2>🎯 人生大事标签（按住拖入下方表格）</h2>
+    <h2>🎯 人生大事标签（按住向上拖入时间轴）</h2>
     <div class="cat-grid" id="catGrid"></div>
     <div class="custom-add"><label for="customLabel">自定义大事</label><input id="customLabel" maxlength="24" placeholder="例如：孩子留学、环游世界"><label for="customYears">年期</label><input id="customYears" type="number" min="1" max="100" value="1" style="flex:0 0 76px;min-width:76px" aria-label="自定义标签年期"><span>年</span><button class="btn" onclick="addCustomTag()">＋ 添加标签</button><span id="customStatus" role="status"></span></div>
     <div class="custom-add"><label for="tagYearChoice">修改标签年期</label><select id="tagYearChoice" onchange="showTagDuration()"></select><input id="tagYearValue" type="number" min="1" max="100" value="1" style="flex:0 0 76px;min-width:76px" aria-label="标签年期"><span>年</span><button class="btn ghost" onclick="updateTagDuration()">保存年期</button><span id="tagYearStatus" role="status"></span></div>
@@ -507,8 +507,17 @@ renderCategories();
 renderTimeline();
 updateHint();
 </script>
-<script src="interaction.js?v=5"></script>
-<script src="future.js?v=5"></script>
-<script src="people.js?v=5"></script>
+<script src="interaction.js?v=6"></script>
+<script src="future.js?v=6"></script>
+<script src="people.js?v=6"></script>
+<script>
+// Keep profile first, then timeline, then both draggable tag palettes.
+const axisCard=document.querySelector('.tl-card');
+const eventsCard=document.getElementById('catGrid').closest('.card');
+const peopleCard=document.getElementById('peopleCard');
+document.getElementById('profileCard').after(axisCard);
+axisCard.after(peopleCard);
+peopleCard.after(eventsCard);
+</script>
 </body>
 </html>
